@@ -104,6 +104,7 @@ add_executable(shotcut WIN32 MACOSX_BUNDLE
   jobs/whisperjob.cpp jobs/whisperjob.h
   main.cpp
   mainwindow.cpp mainwindow.h
+  olicut.cpp olicut.h
   mainwindow.ui
   mltcontroller.cpp mltcontroller.h
   mltxmlchecker.cpp mltxmlchecker.h

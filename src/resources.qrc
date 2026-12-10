@@ -2,6 +2,7 @@
     <qresource prefix="/">
         <file>resources/glaxnimate.rawr</file>
         <file>resources/qtquickcontrols2-dark.conf</file>
+        <file>resources/qtquickcontrols2-olicut.conf</file>
         <file>resources/qtquickcontrols2-light.conf</file>
         <file>resources/html/folded/body.html</file>
         <file>resources/html/folded/css</file>

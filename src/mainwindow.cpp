@@ -16,6 +16,7 @@
  */
 
 #include "mainwindow.h"
+#include "olicut.h"
 #include "ui_mainwindow.h"
 
 #include "Logger.h"
@@ -184,6 +185,9 @@ MainWindow::MainWindow()
         libSDL.unload();
     }
 #endif
+
+    // OliCut: Shorts-Videomodi und Export-Vorlagen bereitstellen
+    OliCut::installDefaults();
 
     QThreadPool::globalInstance()->setMaxThreadCount(
         qMin(4, QThreadPool::globalInstance()->maxThreadCount()));
@@ -3224,8 +3228,9 @@ void MainWindow::on_actionAbout_Shotcut_triggered()
         this,
         tr("About %1").arg(qApp->applicationName()),
         QStringLiteral(
-            "<h1>Shotcut version %2</h1>"
-            "<p><a href=\"%3\">%1</a> is a free, open source, cross platform video editor.</p>"
+            "<h1>%1 version %2</h1>"
+            "<p>OliCut von OA-Creator – basiert auf <a href=\"%3\">Shotcut</a>, "
+            "a free, open source, cross platform video editor.</p>"
             "<small><p>%4</p>"
             "<p>Licensed under the %5</p>"
             "<p>This program proudly uses the following projects:<ul>"
@@ -3330,7 +3335,29 @@ void MainWindow::buildVideoModeMenu(QMenu *topMenu,
                                     QAction *addAction,
                                     QAction *removeAction)
 {
-    QMenu *menu = topMenu;
+    QMenu *menu = topMenu->addMenu(tr("Shorts (hochkant 9:16)"));
+    for (const auto &profile : OliCut::shortsProfiles())
+        menu->addAction(addProfile(group, profile.first, profile.second));
+    menu->addSeparator();
+    {
+        // OliCut: 12-Sekunden-Bereich als grüne Marke in die Zeitleiste
+        QAction *markAction = menu->addAction(tr("12-Sekunden-Bereich markieren"));
+        connect(markAction, &QAction::triggered, this, [this]() {
+            if (!m_timelineDock || !m_timelineDock->model()->tractor()) {
+                showStatusMessage(tr("Erst einen Clip in die Zeitleiste legen"));
+                return;
+            }
+            Markers::Marker marker;
+            marker.text = QStringLiteral("Short 12 s");
+            marker.start = 0;
+            marker.end = qMax(0, qRound(MLT.profile().fps() * 12.0) - 1);
+            marker.color = QColor(OliCut::kGreen);
+            m_timelineDock->markersModel()->append(marker);
+            showStatusMessage(tr("12-Sekunden-Bereich markiert"));
+        });
+    }
+    topMenu->addSeparator();
+    menu = topMenu;
     menu->addAction(addProfile(group, "HD 1080p 24 fps", "atsc_1080p_24"));
     menu->addAction(addProfile(group, "HD 1080p 25 fps", "atsc_1080p_25"));
     menu->addAction(addProfile(group, "HD 1080p 30 fps (29.97)", "atsc_1080p_2997"));
@@ -4471,6 +4498,9 @@ void MainWindow::changeTheme(const QString &theme)
     //    LOG_INFO() << "highlightedText" << pal.highlightedText().color().name();
     //    LOG_INFO() << "link" << pal.link().color().name();
     //    LOG_INFO() << "linkVisited" << pal.linkVisited().color().name();
+
+    // OliCut: immer eigene Farben (dunkel mit Olis Grün)
+    OliCut::applyTheme();
     LOG_DEBUG() << "end";
 }
 

@@ -212,7 +212,7 @@ public:
 #else
         setOrganizationDomain("meltytech.com");
 #endif
-        setApplicationName("Shotcut");
+        setApplicationName("OliCut");
         setApplicationVersion(SHOTCUT_VERSION);
 
         // Process command line options.
